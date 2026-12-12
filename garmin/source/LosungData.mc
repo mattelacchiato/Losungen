@@ -32,4 +32,26 @@ module LosungData {
             return null;
         }
     }
+
+    // [losungvers, lehrtextvers] for the glance; null if today is outside the
+    // bundled year. Loads only the compact reference data (~1.2 KB/month) so
+    // it fits the 32 KB glance heap on CIQ 3.x devices.
+    function glanceEntryForToday() as Array<String> or Null {
+        var now = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+        var resId = LosungIndex.glanceResForMonth(now.year, now.month);
+        if (resId == null) {
+            return null;
+        }
+        try {
+            var chunk = WatchUi.loadResource(resId) as Dictionary;
+            var entry = chunk[now.day.toString()];
+            if (entry == null) {
+                return null;
+            }
+            return entry as Array<String>;
+        } catch (ex) {
+            System.println("Glance resource load failed: " + ex.getErrorMessage());
+            return null;
+        }
+    }
 }

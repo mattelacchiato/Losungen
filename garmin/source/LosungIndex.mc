@@ -24,4 +24,25 @@ module LosungIndex {
         }
         return null;
     }
+
+    // Compact glance data (only the two verse references per day). Loaded by
+    // the glance, which has a far smaller heap than the full app view.
+    function glanceResForMonth(year as Number, month as Number) as Lang.ResourceId or Null {
+        var key = year * 100 + month;
+        switch (key) {
+            case 202601: return Rez.JsonData.G_202601;
+            case 202602: return Rez.JsonData.G_202602;
+            case 202603: return Rez.JsonData.G_202603;
+            case 202604: return Rez.JsonData.G_202604;
+            case 202605: return Rez.JsonData.G_202605;
+            case 202606: return Rez.JsonData.G_202606;
+            case 202607: return Rez.JsonData.G_202607;
+            case 202608: return Rez.JsonData.G_202608;
+            case 202609: return Rez.JsonData.G_202609;
+            case 202610: return Rez.JsonData.G_202610;
+            case 202611: return Rez.JsonData.G_202611;
+            case 202612: return Rez.JsonData.G_202612;
+        }
+        return null;
+    }
 }

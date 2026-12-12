@@ -25,13 +25,13 @@ class LosungGlanceView extends WatchUi.GlanceView {
         var title = WatchUi.loadResource(Rez.Strings.GlanceTitle) as String;
         var otRef;
         var ntRef;
-        var entry = LosungData.entryForToday();
+        var entry = LosungData.glanceEntryForToday();
         if (entry == null) {
             otRef = WatchUi.loadResource(Rez.Strings.NoDataBody) as String;
             ntRef = WatchUi.loadResource(Rez.Strings.UpdateHintGlance) as String;
         } else {
             otRef = entry[0];
-            ntRef = entry[2];
+            ntRef = entry[1];
         }
 
         var refFont = Graphics.FONT_XTINY;

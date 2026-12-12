@@ -15,4 +15,18 @@
     <jsonData scope="glance" id="L_202710" filename="losungen_2027_10.json"/>
     <jsonData scope="glance" id="L_202711" filename="losungen_2027_11.json"/>
     <jsonData scope="glance" id="L_202712" filename="losungen_2027_12.json"/>
+    <!-- Compact glance data: only the two verse references per day, so the
+         glance fits the 32 KB heap on CIQ 3.x devices (fr745, fenix6, ...). -->
+    <jsonData scope="glance" id="G_202601" filename="glance_2026_01.json"/>
+    <jsonData scope="glance" id="G_202602" filename="glance_2026_02.json"/>
+    <jsonData scope="glance" id="G_202603" filename="glance_2026_03.json"/>
+    <jsonData scope="glance" id="G_202604" filename="glance_2026_04.json"/>
+    <jsonData scope="glance" id="G_202605" filename="glance_2026_05.json"/>
+    <jsonData scope="glance" id="G_202606" filename="glance_2026_06.json"/>
+    <jsonData scope="glance" id="G_202607" filename="glance_2026_07.json"/>
+    <jsonData scope="glance" id="G_202608" filename="glance_2026_08.json"/>
+    <jsonData scope="glance" id="G_202609" filename="glance_2026_09.json"/>
+    <jsonData scope="glance" id="G_202610" filename="glance_2026_10.json"/>
+    <jsonData scope="glance" id="G_202611" filename="glance_2026_11.json"/>
+    <jsonData scope="glance" id="G_202612" filename="glance_2026_12.json"/>
 </resources>
