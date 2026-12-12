@@ -1,7 +1,7 @@
 # Losung NT — Forerunner 955
 
 Connect IQ Widget mit Glance ("Übersicht"), das die neutestamentliche
-Bibelstelle (Lehrtext) der Herrnhuter Losungen anzeigt. Daten 2026 sind
+Bibelstelle (Lehrtext) der Herrnhuter Losungen anzeigt. Daten 2027 sind
 als JSON-Ressource eingebettet — keine Internetverbindung nötig.
 
 ## Verhalten

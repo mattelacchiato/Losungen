@@ -14,9 +14,13 @@ generated `LosungIndex.mc` maps year*100+month to the matching
 `Rez.JsonData.L_YYYYMM` symbol.
 
 Use --filter-past to drop entries whose date already lies before today
-(Europe/Berlin). The committed resource file keeps the full year; the
-filter is applied at build time so the .prg only carries the days that
-the user can still see.
+(Europe/Berlin). tools/update-losungen.sh runs the converter with this
+filter so the committed resources (and every build) span today through
+the end of the newest bundled year.
+
+Multiple source years are supported (e.g. the tail of the current year
+plus the next year): every 'Losungen Free *.xml' in xml_extracted is
+parsed, and each file must cover exactly one year.
 """
 import argparse
 import datetime
@@ -37,13 +41,11 @@ LEGACY_DAYS_XML = ROOT / "garmin/resources/strings/days.xml"
 BERLIN = zoneinfo.ZoneInfo("Europe/Berlin")
 
 
-def locate_xml() -> Path:
+def locate_xml() -> list[Path]:
     matches = sorted(XML_DIR.glob("Losungen Free *.xml"))
     if not matches:
         sys.exit(f"No 'Losungen Free *.xml' in {XML_DIR}. Unzip the Losung_YYYY_XML.zip first.")
-    if len(matches) > 1:
-        sys.exit(f"Multiple Losungen XMLs found in {XML_DIR}: {[p.name for p in matches]}")
-    return matches[0]
+    return matches
 
 
 def parse(xml_path: Path) -> tuple[int, list[tuple[int, int, int, str, str, str, str]]]:
@@ -154,9 +156,20 @@ def main() -> None:
     )
     args = ap.parse_args()
 
-    xml_path = locate_xml()
-    year, entries = parse(xml_path)
-    source_name = f"Losung_{year}_XML.zip"
+    xml_paths = locate_xml()
+    entries: list[tuple[int, int, int, str, str, str, str]] = []
+    source_names: list[str] = []
+    seen_years: dict[int, str] = {}
+    for xml_path in xml_paths:
+        year, file_entries = parse(xml_path)
+        if year in seen_years:
+            sys.exit(
+                f"Two XMLs cover {year}: {seen_years[year]} and {xml_path.name}"
+            )
+        seen_years[year] = xml_path.name
+        entries.extend(file_entries)
+        source_names.append(f"Losung_{year}_XML.zip")
+    source_name = ", ".join(source_names)
 
     if args.filter_past:
         before = len(entries)
@@ -172,7 +185,8 @@ def main() -> None:
     months = write_jsondata(entries, notice)
     write_index(months, notice)
     print(
-        f"Wrote {len(entries)} entries across {len(months)} month(s) -> {JSON_DIR.relative_to(ROOT)}\n"
+        f"Wrote {len(entries)} entries for {sorted(seen_years)} "
+        f"across {len(months)} month(s) -> {JSON_DIR.relative_to(ROOT)}\n"
         f"Wrote lookup -> {INDEX_MC.relative_to(ROOT)}"
     )
 

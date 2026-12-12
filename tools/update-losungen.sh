@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Fetch the Losungen XML for a given year from losungen.de, replace the
-# old year's archive, and regenerate the Connect IQ resources.
+# Fetch the Losungen XML for a given year from losungen.de, and regenerate
+# the Connect IQ resources. The previous year's archive is kept so the tail
+# of the current year (today through Dec 31) stays bundled next to the new
+# year; older archives are removed.
 #
 # Usage:
 #   tools/update-losungen.sh           # defaults to next calendar year
@@ -25,15 +27,20 @@ curl -fSL --retry 4 --retry-delay 10 -o "$OUT" "$URL"
 ls -lh "$OUT"
 
 for f in Losung_*_XML.zip; do
-    if [[ "$f" != "$OUT" ]]; then
-        echo "Removing previous archive: $f"
+    zip_year="${f#Losung_}"
+    zip_year="${zip_year%%_XML.zip}"
+    if [[ "$f" != "$OUT" && "$zip_year" =~ ^[0-9]{4}$ && "$zip_year" -lt $((YEAR - 1)) ]]; then
+        echo "Removing outdated archive: $f"
         rm -- "$f"
     fi
 done
 
 rm -rf xml_extracted
 unzip -o "$OUT" -d xml_extracted >/dev/null
-python3 tools/convert.py
+for old_zip in Losung_*.zip; do
+    [[ -f "$old_zip" && "$old_zip" != "$OUT" ]] && unzip -o "$old_zip" -d xml_extracted >/dev/null
+done
+python3 tools/convert.py --filter-past
 
 echo
 echo "Done. Updated resources:"
