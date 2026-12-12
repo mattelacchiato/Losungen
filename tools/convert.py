@@ -13,6 +13,10 @@ Each month becomes one JSON file (`losungen_YYYY_MM.json`) shaped as
 generated `LosungIndex.mc` maps year*100+month to the matching
 `Rez.JsonData.L_YYYYMM` symbol.
 
+The glance (32 KB heap on CIQ 3.x devices) additionally gets one compact
+file per month (`glance_YYYY_MM.json`) with only the two verse references
+per day, mapped via `Rez.JsonData.G_YYYYMM` / `LosungIndex.glanceResForMonth()`.
+
 Use --filter-past to drop entries whose date already lies before today
 (Europe/Berlin). tools/update-losungen.sh runs the converter with this
 filter so the committed resources (and every build) span today through
@@ -97,6 +101,8 @@ def write_jsondata(
     # Wipe previously generated files so removed months don't linger.
     for old in JSON_DIR.glob("losungen_*.json"):
         old.unlink()
+    for old in JSON_DIR.glob("glance_*.json"):
+        old.unlink()
 
     by_month: dict[tuple[int, int], dict[str, list[str]]] = {}
     for year, month, day, ot_ref, ot_text, nt_ref, nt_text in entries:
@@ -111,6 +117,13 @@ def write_jsondata(
             json.dumps(ordered, ensure_ascii=False, separators=(",", ":")) + "\n",
             encoding="utf-8",
         )
+        # Compact glance variant: only the two verse references per day.
+        glance = {k: [days_map[k][0], days_map[k][2]] for k in sorted(days_map.keys(), key=int)}
+        gpath = JSON_DIR / f"glance_{year:04d}_{month:02d}.json"
+        gpath.write_text(
+            json.dumps(glance, ensure_ascii=False, separators=(",", ":")) + "\n",
+            encoding="utf-8",
+        )
 
     # Resource manifest. scope="glance" links these into the glance binary;
     # without it, glance code referencing Rez.JsonData.* compiles but loads nothing.
@@ -122,6 +135,14 @@ def write_jsondata(
     for year, month in months:
         sid = f"L_{year:04d}{month:02d}"
         fname = f"losungen_{year:04d}_{month:02d}.json"
+        lines.append(f'    <jsonData scope="glance" id="{sid}" filename="{fname}"/>')
+    lines.append(
+        "    <!-- Compact glance data: only the two verse references per day, so the\n"
+        "         glance fits the 32 KB heap on CIQ 3.x devices (fr745, fenix6, ...). -->"
+    )
+    for year, month in months:
+        sid = f"G_{year:04d}{month:02d}"
+        fname = f"glance_{year:04d}_{month:02d}.json"
         lines.append(f'    <jsonData scope="glance" id="{sid}" filename="{fname}"/>')
     lines.append("</resources>")
     JSONDATA_XML.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -142,6 +163,18 @@ def write_index(months: list[tuple[int, int]], notice: str) -> None:
     for year, month in months:
         key = year * 100 + month
         sid = f"L_{year:04d}{month:02d}"
+        lines.append(f"            case {key}: return Rez.JsonData.{sid};\n")
+    lines.append("        }\n        return null;\n    }\n")
+    lines.append(
+        "    // Compact glance data (only the two verse references per day). Loaded by\n"
+        "    // the glance, which has a far smaller heap than the full app view.\n"
+        "    function glanceResForMonth(year as Number, month as Number) as Lang.ResourceId or Null {\n"
+        "        var key = year * 100 + month;\n"
+        "        switch (key) {\n"
+    )
+    for year, month in months:
+        key = year * 100 + month
+        sid = f"G_{year:04d}{month:02d}"
         lines.append(f"            case {key}: return Rez.JsonData.{sid};\n")
     lines.append("        }\n        return null;\n    }\n}\n")
     INDEX_MC.write_text("".join(lines), encoding="utf-8")
